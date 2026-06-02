@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'greenops-services'
+    static_configs:
+      - targets: ['auth-service:5000', 'carbon-service:5000']
