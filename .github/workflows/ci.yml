@@ -3,9 +3,18 @@ name: CI Pipeline
 on: [push]
 
 jobs:
-  build:
+  validate-and-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
+
+      - name: Validate Docker Compose
+        run: docker compose config
+
       - name: Build Docker images
         run: docker compose build
+
+      - name: Validate Kubernetes manifests
+        uses: instrumenta/kubeval-action@master
+        with:
+          files: k8s

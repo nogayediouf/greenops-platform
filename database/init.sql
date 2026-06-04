@@ -17,8 +17,8 @@ CREATE TABLE IF NOT EXISTS energy_metrics (
 );
 
 -- Insertion d'un utilisateur admin par défaut pour nos tests de connexion
-INSERT INTO users (username, password_hash, role) 
-VALUES ('admin', 'greenops2026', 'admin')
+INSERT INTO users (username, password_hash, role)
+VALUES ('admin', 'scrypt:32768:8:1$1c0d84QAeleUjTEG$86d415cdbc452e9ec6f84c726c6a4c12d4ee5c20a843a1ab64aebb16dd56488a6a1240897e6a015d6229b121488f31db69102e5bd29258d93367c32302bf0d50', 'admin')
 ON CONFLICT (username) DO NOTHING;
 
 

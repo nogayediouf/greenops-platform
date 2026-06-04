@@ -1,0 +1,179 @@
+:root {
+  color: #172126;
+  background: #eef2f0;
+  font-family: Inter, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.shell {
+  min-height: 100vh;
+  padding: 32px;
+}
+
+.topbar {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 auto 24px;
+  max-width: 1120px;
+}
+
+.eyebrow {
+  color: #497568;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 0 0 6px;
+  text-transform: uppercase;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h1 {
+  font-size: 34px;
+}
+
+h2 {
+  font-size: 18px;
+  margin-bottom: 18px;
+}
+
+.status {
+  border-radius: 999px;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 14px;
+}
+
+.status.operationnel {
+  background: #18794e;
+}
+
+.status.degrade,
+.status.indisponible {
+  background: #b42318;
+}
+
+.status.verification {
+  background: #52616b;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 320px 1fr;
+  margin: 0 auto;
+  max-width: 1120px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid #d8e0dc;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.wide {
+  grid-row: span 2;
+}
+
+label {
+  display: grid;
+  font-size: 14px;
+  font-weight: 700;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+input {
+  border: 1px solid #c9d3ce;
+  border-radius: 6px;
+  font: inherit;
+  padding: 11px 12px;
+}
+
+button,
+.links a {
+  background: #1f7a5f;
+  border: 0;
+  border-radius: 6px;
+  color: white;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 700;
+  justify-content: center;
+  padding: 11px 14px;
+  text-decoration: none;
+}
+
+.message,
+.muted {
+  color: #52616b;
+}
+
+.bars {
+  display: grid;
+  gap: 12px;
+}
+
+.bar-row {
+  align-items: center;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 120px 1fr 64px;
+}
+
+.bar-track {
+  background: #e7ece9;
+  border-radius: 999px;
+  height: 14px;
+  overflow: hidden;
+}
+
+.bar-track div {
+  background: #2f9e44;
+  height: 100%;
+}
+
+ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.links {
+  align-content: start;
+  display: grid;
+  gap: 12px;
+}
+
+@media (max-width: 800px) {
+  .shell {
+    padding: 18px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bar-row {
+    grid-template-columns: 1fr;
+  }
+}

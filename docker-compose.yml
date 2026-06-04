@@ -1,44 +1,75 @@
-
-version: '3.8'
-
 services:
-  # Point d'accès unique (Reverse Proxy) de la GreenOps Platform
   reverse-proxy:
-    image: nginx:1.25-alpine
-    container_name: greenops_reverse_proxy
+    image: nginx:1.27-alpine
+    container_name: greenops_nginx
     ports:
       - "8099:80"
     volumes:
       - ./reverse-proxy/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on:
+      - frontend
       - auth-service
+      - carbon-service
     networks:
       - frontend-net
       - backend-net
-    restart: always
+    restart: unless-stopped
 
-  # Microservice d'authentification
+  frontend:
+    build: ./frontend
+    container_name: greenops_frontend
+    ports:
+      - "8080:80"
+    networks:
+      - frontend-net
+    restart: unless-stopped
+
   auth-service:
     build: ./backend/auth-service
     container_name: greenops_auth_service
+    env_file:
+      - .env
     environment:
-      - POSTGRES_HOST=postgres-db
-      - POSTGRES_USER=${POSTGRES_USER}      # <--- On lui donne la même variable !
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}  # <--- Idem !
-      - POSTGRES_DB=${POSTGRES_DB}          # <--- Idem !
-      - JWT_SECRET_KEY=super-secret-key-greenops-2026
-    networks:
-      - backend-net
-      - frontend-net
+      POSTGRES_HOST: postgres-db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      REDIS_HOST: redis-cache
+      REDIS_PORT: ${REDIS_PORT:-6379}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
     depends_on:
       - postgres-db
       - redis-cache
-    restart: always
+    ports:
+      - "5001:5000"
+    networks:
+      - backend-net
+    restart: unless-stopped
 
-  # Base de données PostgreSQL (Exigence obligatoire)
+  carbon-service:
+    build: ./backend/carbon-service
+    container_name: greenops_carbon_service
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: postgres-db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      REDIS_HOST: redis-cache
+      REDIS_PORT: ${REDIS_PORT:-6379}
+    depends_on:
+      - postgres-db
+      - redis-cache
+    ports:
+      - "5002:5000"
+    networks:
+      - backend-net
+    restart: unless-stopped
+
   postgres-db:
     image: postgres:15-alpine
-    container_name: greenops_postgres
+    container_name: greenops_db
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -48,58 +79,52 @@ services:
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     networks:
       - backend-net
-    restart: always
+    restart: unless-stopped
 
-  # Système de cache Redis (Exigence obligatoire)
   redis-cache:
     image: redis:7-alpine
     container_name: greenops_redis
+    command: ["redis-server", "--appendonly", "yes"]
     volumes:
       - redis_data:/data
     networks:
       - backend-net
-    restart: always
+    restart: unless-stopped
 
-# Persistance des données critiques sur ton disque dur
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: greenops_prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - backend-net
+    ports:
+      - "9090:9090"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: greenops_grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+    volumes:
+      - grafana_data:/var/lib/grafana
+    networks:
+      - backend-net
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   redis_data:
+  prometheus_data:
+  grafana_data:
 
-# Segmentation réseau pour isoler le backend du public
 networks:
   frontend-net:
     driver: bridge
   backend-net:
     driver: bridge
-
-    carbon-service:
-    build: ./backend/carbon-service
-    container_name: greenops_carbon_service
-    environment:
-      - POSTGRES_HOST=postgres-db
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=${POSTGRES_DB}
-    networks:
-      - backend-net
-    depends_on:
-      - postgres-db
-
-      
-      prometheus:
-    image: prom/prometheus
-    container_name: greenops_prometheus
-    volumes:
-      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
-    networks:
-      - backend-net
-    ports:
-      - "9090:9090"
-
-  grafana:
-    image: grafana/grafana
-    container_name: greenops_grafana
-    networks:
-      - backend-net
-    ports:
-      - "3000:3000"

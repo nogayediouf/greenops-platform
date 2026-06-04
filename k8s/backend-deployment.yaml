@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: carbon-service
+  namespace: greenops
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: carbon-service
+  template:
+    metadata:
+      labels:
+        app: carbon-service
+    spec:
+      containers:
+        - name: carbon-service
+          image: greenops-platform-carbon-service:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: greenops-config
+            - secretRef:
+                name: greenops-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /carbon/health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /carbon/health
+              port: 5000
+            initialDelaySeconds: 20
+            periodSeconds: 20

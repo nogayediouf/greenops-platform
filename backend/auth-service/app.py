@@ -20,9 +20,12 @@ DB_USER = os.getenv('POSTGRES_USER')        # Va lire la variable injectée par 
 DB_PASSWORD = os.getenv('POSTGRES_PASSWORD')  # Va lire la variable injectée par Docker
 DB_NAME = os.getenv('POSTGRES_DB')          # Va lire la variable injectée par Docker
 
+REDIS_HOST = os.getenv('REDIS_HOST', 'redis-cache')
+REDIS_PORT = int(os.getenv('REDIS_PORT', '6379'))
+
 # Connexion au cache Redis (Exigence pour les performances / GreenOps)
 try:
-    r = redis.Redis(host='redis-cache', port=6379, db=0, decode_responses=True)
+    r = redis.Redis(host=REDIS_HOST, port=REDIS_PORT, db=0, decode_responses=True)
 except Exception as e:
     print(f"Erreur de connexion Redis : {e}")
 
